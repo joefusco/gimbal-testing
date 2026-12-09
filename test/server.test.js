@@ -5,7 +5,7 @@ import { handle } from '../src/server.js'
 const ask = (path) => handle(new URL(path, 'http://localhost'))
 
 test('the fee address answers with cents and a formatted fee', () => {
-  assert.deepEqual(ask('/api/fee?days=6'), { status: 200, body: { daysLate: 6, feeCents: 100, fee: '$1.00' } })
+  assert.deepEqual(ask('/api/fee?days=6'), { status: 200, body: { daysLate: 6, feeCents: 120, fee: '$1.20' } })
 })
 
 test('the fee address refuses days that are not a whole number', () => {
