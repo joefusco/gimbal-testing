@@ -22,6 +22,8 @@
 <form id="fee">
   <label for="days">Days late</label>
   <input id="days" name="days" type="number" min="0" step="1" value="0" required>
+  <label for="borrowed">Borrowed on</label>
+  <input id="borrowed" name="borrowedOn" type="date" style="width: auto">
   <button>Work out the fee</button>
 </form>
 <output id="answer" for="days" aria-live="polite"></output>
@@ -31,10 +33,17 @@
   form.addEventListener('submit', async (event) => {
     event.preventDefault()
     const days = document.getElementById('days').value
-    const reply = await fetch('/api/fee?days=' + encodeURIComponent(days))
+    const borrowedOn = document.getElementById('borrowed').value
+    let query = '/api/fee?days=' + encodeURIComponent(days)
+    if (borrowedOn) query += '&borrowedOn=' + encodeURIComponent(borrowedOn)
+    const reply = await fetch(query)
     const body = await reply.json()
     answer.className = reply.ok ? '' : 'bad'
-    answer.textContent = reply.ok ? 'Fee owed: ' + body.fee : 'Enter a whole number of days, zero or more.'
+    if (!reply.ok) {
+      answer.textContent = body.error.startsWith('borrowedOn') ? 'Enter the date the book was borrowed.' : 'Enter a whole number of days, zero or more.'
+    } else {
+      answer.textContent = 'Fee owed: ' + body.fee + (body.dueOn ? ' · Due on: ' + body.dueOn : '')
+    }
   })
 </script>
 </body>

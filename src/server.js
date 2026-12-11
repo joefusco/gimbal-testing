@@ -4,18 +4,31 @@ import { createServer } from 'node:http'
 import { readFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import { formatCents, lateFeeCents } from './fees.js'
+import { dueDate, isoDay } from './loans.js'
 
 const page = fileURLToPath(new URL('../public/index.html', import.meta.url))
 
 export function handle(url) {
   if (url.pathname === '/api/fee') {
     const days = Number(url.searchParams.get('days'))
+    let body
     try {
       const cents = lateFeeCents(days)
-      return { status: 200, body: { daysLate: days, feeCents: cents, fee: formatCents(cents) } }
+      body = { daysLate: days, feeCents: cents, fee: formatCents(cents) }
     } catch {
       return { status: 422, body: { error: 'days must be a whole number, zero or more' } }
     }
+    // The borrowed date is optional, so the fee answer stays exactly as it was without it
+    const borrowedOn = url.searchParams.get('borrowedOn')
+    if (borrowedOn) {
+      try {
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(borrowedOn)) throw new RangeError('not a date')
+        body.dueOn = isoDay(dueDate(borrowedOn))
+      } catch {
+        return { status: 422, body: { error: 'borrowedOn must be a date like 2026-12-11' } }
+      }
+    }
+    return { status: 200, body }
   }
   return null
 }
