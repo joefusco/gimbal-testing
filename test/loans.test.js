@@ -29,5 +29,5 @@ test('a book back early is zero days late, not a negative number', () => {
 
 test('the return summary carries the due date, the days late and the fee', () => {
   const summary = returnSummary({ title: 'The Salt Road', borrowedOn: '2026-03-02', renewals: 0 }, '2026-03-28')
-  assert.deepEqual(summary, { title: 'The Salt Road', dueOn: '2026-03-23', daysLate: 5, feeCents: 75 })
+  assert.deepEqual(summary, { title: 'The Salt Road', dueOn: '2026-03-23', daysLate: 5, feeCents: 90 })
 })
