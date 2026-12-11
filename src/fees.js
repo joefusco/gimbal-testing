@@ -15,7 +15,7 @@ export function lateFeeCents(daysLate) {
     throw new RangeError('daysLate must be a whole number, zero or more')
   }
   const charged = Math.max(0, daysLate - GRACE_DAYS)
-  return Math.min(charged, FEE_CAP_CENTS) * DAILY_FEE_CENTS
+  return Math.min(charged * DAILY_FEE_CENTS, FEE_CAP_CENTS)
 }
 
 /** Cents as dollars and cents: 125 becomes "$1.25". */
