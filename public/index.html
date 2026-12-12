@@ -22,19 +22,27 @@
 <form id="fee">
   <label for="days">Days late</label>
   <input id="days" name="days" type="number" min="0" step="1" value="0" required>
+  <label for="borrowed">Borrowed on</label>
+  <input id="borrowed" name="borrowed" type="date">
   <button>Work out the fee</button>
 </form>
-<output id="answer" for="days" aria-live="polite"></output>
+<output id="answer" for="days borrowed" aria-live="polite"></output>
 <script>
   const form = document.getElementById('fee')
   const answer = document.getElementById('answer')
   form.addEventListener('submit', async (event) => {
     event.preventDefault()
     const days = document.getElementById('days').value
+    const borrowed = document.getElementById('borrowed').value
     const reply = await fetch('/api/fee?days=' + encodeURIComponent(days))
     const body = await reply.json()
     answer.className = reply.ok ? '' : 'bad'
     answer.textContent = reply.ok ? 'Fee owed: ' + body.fee : 'Enter a whole number of days, zero or more.'
+    // The due date is shown beside the fee only when a borrowed date is given.
+    if (!reply.ok || !borrowed) return
+    const dueReply = await fetch('/api/due?borrowed=' + encodeURIComponent(borrowed))
+    const due = await dueReply.json()
+    answer.textContent += dueReply.ok ? ' · Due back: ' + due.dueOn : ' · Enter the borrowed date as a real day.'
   })
 </script>
 </body>
