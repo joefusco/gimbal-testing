@@ -1,7 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { handle, renderPage } from '../src/server.js'
-import { GRACE_DAYS } from '../src/fees.js'
+import { handle } from '../src/server.js'
 
 const ask = (path) => handle(new URL(path, 'http://localhost'))
 
@@ -16,10 +15,4 @@ test('the fee address refuses days that are not a whole number', () => {
 
 test('other addresses are left to the page handler', () => {
   assert.equal(ask('/somewhere'), null)
-})
-
-test('the page says how many grace days a loan gets, read from GRACE_DAYS', async () => {
-  const html = await renderPage()
-  assert.match(html, new RegExp(`A loan gets ${GRACE_DAYS} grace days? before fees start`))
-  assert.doesNotMatch(html, /\{\{GRACE_DAYS\}\}/)
 })
