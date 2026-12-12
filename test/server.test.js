@@ -1,6 +1,9 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { handle, renderPage } from '../src/server.js'
+import { spawn } from 'node:child_process'
+import { createServer } from 'node:net'
+import { fileURLToPath } from 'node:url'
+import { handle, renderPage, server } from '../src/server.js'
 import { GRACE_DAYS } from '../src/fees.js'
 
 const ask = (path) => handle(new URL(path, 'http://localhost'))
@@ -22,4 +25,80 @@ test('the page says how many grace days a loan gets, read from GRACE_DAYS', asyn
   const html = await renderPage()
   assert.match(html, new RegExp(`A loan gets ${GRACE_DAYS} grace days? before fees start`))
   assert.doesNotMatch(html, /\{\{GRACE_DAYS\}\}/)
+})
+
+// The real server on a free port, for the lines that only run per request.
+async function withServer(run) {
+  await new Promise((resolve) => server.listen(0, resolve))
+  try {
+    await run(`http://localhost:${server.address().port}`)
+  } finally {
+    await new Promise((resolve) => server.close(resolve))
+  }
+}
+
+test('the server answers the fee address with JSON', async () => {
+  await withServer(async (base) => {
+    const response = await fetch(`${base}/api/fee?days=6`)
+    assert.equal(response.status, 200)
+    assert.equal(response.headers.get('content-type'), 'application/json')
+    assert.deepEqual(await response.json(), { daysLate: 6, feeCents: 120, fee: '$1.20' })
+  })
+})
+
+test('the server answers bad days with 422 JSON', async () => {
+  await withServer(async (base) => {
+    const response = await fetch(`${base}/api/fee?days=abc`)
+    assert.equal(response.status, 422)
+    assert.equal(response.headers.get('content-type'), 'application/json')
+    assert.deepEqual(await response.json(), { error: 'days must be a whole number, zero or more' })
+  })
+})
+
+test('the server keeps the fee at the 10 dollar cap', async () => {
+  await withServer(async (base) => {
+    const response = await fetch(`${base}/api/fee?days=500`)
+    assert.deepEqual(await response.json(), { daysLate: 500, feeCents: 1000, fee: '$10.00' })
+  })
+})
+
+test('the server serves the desk page at /', async () => {
+  await withServer(async (base) => {
+    const response = await fetch(`${base}/`)
+    assert.equal(response.status, 200)
+    assert.equal(response.headers.get('content-type'), 'text/html; charset=utf-8')
+    assert.equal(await response.text(), await renderPage())
+  })
+})
+
+test('the server answers other addresses with 404', async () => {
+  await withServer(async (base) => {
+    const response = await fetch(`${base}/somewhere`)
+    assert.equal(response.status, 404)
+    assert.equal(response.headers.get('content-type'), 'text/plain')
+    assert.equal(await response.text(), 'Nothing here.')
+  })
+})
+
+test('running src/server.js directly listens on PORT', async () => {
+  // Ask the system for a free port, then hand it to the child.
+  const probe = createServer()
+  await new Promise((resolve) => probe.listen(0, resolve))
+  const port = probe.address().port
+  await new Promise((resolve) => probe.close(resolve))
+
+  const script = fileURLToPath(new URL('../src/server.js', import.meta.url))
+  const child = spawn(process.execPath, [script], { env: { ...process.env, PORT: String(port) } })
+  try {
+    const line = await new Promise((resolve, reject) => {
+      child.stdout.once('data', (chunk) => resolve(String(chunk).trim()))
+      child.once('error', reject)
+      child.once('exit', (code) => reject(new Error(`server exited with ${code}`)))
+    })
+    assert.equal(line, `Larkfield desk on http://localhost:${port}`)
+    const response = await fetch(`http://localhost:${port}/api/fee?days=3`)
+    assert.equal(response.status, 200)
+  } finally {
+    child.kill()
+  }
 })
