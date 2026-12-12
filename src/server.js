@@ -1,10 +1,10 @@
 // The desk's one page and its one address. No dependencies: node src/server.js
 
+import { dueDate, isoDay } from './loans.js'
 import { createServer } from 'node:http'
 import { readFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import { formatCents, lateFeeCents } from './fees.js'
-import { dueDate, isoDay } from './loans.js'
 
 const page = fileURLToPath(new URL('../public/index.html', import.meta.url))
 

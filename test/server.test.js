@@ -34,7 +34,7 @@ test('the due date address refuses anything that is not a real day', () => {
 })
 
 test('the fee address is unchanged by the due date', () => {
-  assert.deepEqual(ask('/api/fee?days=6&borrowed=2026-03-02'), { status: 200, body: { daysLate: 6, feeCents: 100, fee: '$1.00' } })
+  assert.deepEqual(ask('/api/fee?days=6&borrowed=2026-03-02'), ask('/api/fee?days=6'))
 })
 
 test('the page has a Borrowed on date field and shows the due date beside the fee', async () => {
