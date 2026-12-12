@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { handle, renderPage } from '../src/server.js'
-import { GRACE_DAYS } from '../src/fees.js'
+import { FEE_CAP_CENTS, GRACE_DAYS } from '../src/fees.js'
 
 const ask = (path) => handle(new URL(path, 'http://localhost'))
 
@@ -22,4 +22,11 @@ test('the page says how many grace days a loan gets, read from GRACE_DAYS', asyn
   const html = await renderPage()
   assert.match(html, new RegExp(`A loan gets ${GRACE_DAYS} grace days? before fees start`))
   assert.doesNotMatch(html, /\{\{GRACE_DAYS\}\}/)
+})
+
+test('the page says the most a late fee can be, read from FEE_CAP_CENTS', async () => {
+  const html = await renderPage()
+  assert.equal(FEE_CAP_CENTS, 1000)
+  assert.match(html, /The most a late fee can be is \$10\.00\./)
+  assert.doesNotMatch(html, /\{\{FEE_CAP\}\}/)
 })
