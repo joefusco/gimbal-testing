@@ -27,6 +27,6 @@ test('the page says how many grace days a loan gets, read from GRACE_DAYS', asyn
 test('the page says the most a late fee can be, read from FEE_CAP_CENTS', async () => {
   const html = await renderPage()
   assert.equal(FEE_CAP_CENTS, 1000)
-  assert.match(html, /The most a late fee can be is \$10\.00\./)
+  assert.match(html, /At most \$10\.00 per loan\./)
   assert.doesNotMatch(html, /\{\{FEE_CAP\}\}/)
 })
