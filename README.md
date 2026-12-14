@@ -2,7 +2,7 @@
 
 A small made-up codebase for testing Gimbal's background agents end to end. Nothing here is real: the "Larkfield library desk" works out late fees for returned books.
 
-The desk is open 9 to 5 on weekdays and closed on public holidays.
+The desk is open 9 to 5 on weekdays.
 
 It has no dependencies, so an agent can check it out and run it with nothing to install.
 
