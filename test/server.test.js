@@ -88,7 +88,13 @@ test('running src/server.js directly listens on PORT', async () => {
   await new Promise((resolve) => probe.close(resolve))
 
   const script = fileURLToPath(new URL('../src/server.js', import.meta.url))
-  const child = spawn(process.execPath, [script], { env: { ...process.env, PORT: String(port) } })
+  // Node writes a child's coverage only on a normal exit, so SIGTERM must end it with process.exit.
+  const exitOnTerm = "data:text/javascript,process.on('SIGTERM',()=>process.exit(0))"
+  const child = spawn(process.execPath, ['--import', exitOnTerm, script], { env: { ...process.env, PORT: String(port) } })
+  const exited = new Promise((resolve) => {
+    child.once('exit', resolve)
+    child.once('error', resolve)
+  })
   try {
     const line = await new Promise((resolve, reject) => {
       child.stdout.once('data', (chunk) => resolve(String(chunk).trim()))
@@ -100,7 +106,9 @@ test('running src/server.js directly listens on PORT', async () => {
     assert.equal(response.status, 200)
   } finally {
     child.kill()
+    await exited
   }
+  assert.equal(await exited, 0)
 })
 
 test('the page says the most a late fee can be, read from FEE_CAP_CENTS', async () => {
