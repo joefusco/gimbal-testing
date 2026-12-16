@@ -4,7 +4,7 @@ import { spawn } from 'node:child_process'
 import { createServer } from 'node:net'
 import { fileURLToPath } from 'node:url'
 import { handle, renderPage, server } from '../src/server.js'
-import { GRACE_DAYS } from '../src/fees.js'
+import { FEE_CAP_CENTS, GRACE_DAYS } from '../src/fees.js'
 
 const ask = (path) => handle(new URL(path, 'http://localhost'))
 
@@ -101,4 +101,11 @@ test('running src/server.js directly listens on PORT', async () => {
   } finally {
     child.kill()
   }
+})
+
+test('the page says the most a late fee can be, read from FEE_CAP_CENTS', async () => {
+  const html = await renderPage()
+  assert.equal(FEE_CAP_CENTS, 1000)
+  assert.match(html, /At most \$10\.00 per loan\./)
+  assert.doesNotMatch(html, /\{\{FEE_CAP\}\}/)
 })
