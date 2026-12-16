@@ -3,12 +3,12 @@
 
 export const DAILY_FEE_CENTS = 30
 export const GRACE_DAYS = 2
-export const FEE_CAP_CENTS = 1000
+export const FEE_CAP_CENTS = 2500
 
 /**
  * What a loan owes when it comes back `daysLate` days after its due date.
  * The first two days are free. After that it is 30 cents a day, counted from
- * the first day past the grace period, and never more than 10 dollars.
+ * the first day past the grace period, and never more than 25 dollars.
  */
 export function lateFeeCents(daysLate) {
   if (!Number.isInteger(daysLate) || daysLate < 0) {
