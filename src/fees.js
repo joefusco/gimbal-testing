@@ -1,13 +1,13 @@
 // Late fees for the made-up Larkfield library desk.
 // The rules live in docs/RULES.md. Keep the two in step.
 
-export const DAILY_FEE_CENTS = 25
+export const DAILY_FEE_CENTS = 30
 export const GRACE_DAYS = 2
 export const FEE_CAP_CENTS = 1000
 
 /**
  * What a loan owes when it comes back `daysLate` days after its due date.
- * The first two days are free. After that it is 25 cents a day, counted from
+ * The first two days are free. After that it is 30 cents a day, counted from
  * the first day past the grace period, and never more than 10 dollars.
  */
 export function lateFeeCents(daysLate) {

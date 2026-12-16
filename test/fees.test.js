@@ -12,11 +12,11 @@ test('the first two days late are free', () => {
 })
 
 test('the third day late is the first one charged', () => {
-  assert.equal(lateFeeCents(3), 25)
+  assert.equal(lateFeeCents(3), 30)
 })
 
-test('each further day adds 25 cents', () => {
-  assert.equal(lateFeeCents(10), 200)
+test('each further day adds 30 cents', () => {
+  assert.equal(lateFeeCents(10), 240)
 })
 
 test('the fee stops at ten dollars', () => {

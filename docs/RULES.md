@@ -11,7 +11,7 @@ Everything here is made up. It exists so Gimbal's Atlas has something true to ho
 ## Late fees
 
 - The first two days late are free.
-- After that the fee is 25 cents a day, counted from the third day.
+- After that the fee is 30 cents a day, counted from the third day.
 - The fee never goes above $10.00 for one loan.
 - Fees are worked out in whole cents. Dollars only appear when a fee is shown to a person.
 
