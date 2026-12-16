@@ -3,9 +3,15 @@
 import { createServer } from 'node:http'
 import { readFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
-import { formatCents, lateFeeCents } from './fees.js'
+import { FEE_CAP_CENTS, formatCents, lateFeeCents } from './fees.js'
 
 const page = fileURLToPath(new URL('../public/index.html', import.meta.url))
+
+/** The desk page, with the fee cap filled in from src/fees.js. */
+export async function renderPage() {
+  const html = await readFile(page, 'utf8')
+  return html.replaceAll('{{FEE_CAP}}', formatCents(FEE_CAP_CENTS))
+}
 
 export function handle(url) {
   if (url.pathname === '/api/fee') {
@@ -30,7 +36,7 @@ export const server = createServer(async (request, response) => {
   }
   if (url.pathname === '/') {
     response.writeHead(200, { 'content-type': 'text/html; charset=utf-8' })
-    response.end(await readFile(page))
+    response.end(await renderPage())
     return
   }
   response.writeHead(404, { 'content-type': 'text/plain' })
