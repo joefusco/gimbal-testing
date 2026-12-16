@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { handle, renderPage } from '../src/server.js'
+import { handle, renderDeskPage } from '../src/server.js'
 import { GRACE_DAYS } from '../src/fees.js'
 
 const ask = (path) => handle(new URL(path, 'http://localhost'))
@@ -19,7 +19,12 @@ test('other addresses are left to the page handler', () => {
 })
 
 test('the page says how many grace days a loan gets, read from GRACE_DAYS', async () => {
-  const html = await renderPage()
+  const html = await renderDeskPage()
   assert.match(html, new RegExp(`A loan gets ${GRACE_DAYS} grace days? before fees start`))
   assert.doesNotMatch(html, /\{\{GRACE_DAYS\}\}/)
+})
+
+test('the page says the daily fee', async () => {
+  const html = await renderDeskPage()
+  assert.match(html, /then 30 cents a day/)
 })
