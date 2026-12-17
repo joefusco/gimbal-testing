@@ -27,6 +27,11 @@ test('the page says how many grace days a loan gets, read from GRACE_DAYS', asyn
   assert.doesNotMatch(html, /\{\{GRACE_DAYS\}\}/)
 })
 
+test('the page has a footer that reads Open 9 to 5 and shows the phone number 555-0100', async () => {
+  const html = await renderPage()
+  assert.match(html, /<footer[^>]*>\s*Open 9 to 5\b[^<]*\b555-0100\s*<\/footer>/)
+})
+
 // The real server on a free port, for the lines that only run per request.
 async function withServer(run) {
   await new Promise((resolve) => server.listen(0, resolve))
