@@ -3,16 +3,19 @@
 import { createServer } from 'node:http'
 import { readFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
-import { DAILY_FEE_CENTS, GRACE_DAYS, formatCents, lateFeeCents } from './fees.js'
+import { DAILY_FEE_CENTS, FEE_CAP_CENTS, GRACE_DAYS, formatCents, lateFeeCents } from './fees.js'
 
 const page = fileURLToPath(new URL('../public/index.html', import.meta.url))
 
-/** The desk page, with the grace period and daily fee filled in from GRACE_DAYS and DAILY_FEE_CENTS. */
+/** The desk page, with the grace period, daily fee and fee cap filled in from src/fees.js. */
 export async function renderDeskPage() {
   const html = await readFile(page, 'utf8')
   const grace = `${GRACE_DAYS} grace ${GRACE_DAYS === 1 ? 'day' : 'days'}`
   const dailyFee = `${DAILY_FEE_CENTS} cents`
-  return html.replaceAll('{{GRACE_DAYS}}', grace).replaceAll('{{DAILY_FEE}}', dailyFee)
+  return html
+    .replaceAll('{{GRACE_DAYS}}', grace)
+    .replaceAll('{{DAILY_FEE}}', dailyFee)
+    .replaceAll('{{FEE_CAP}}', formatCents(FEE_CAP_CENTS))
 }
 
 export function handle(url) {
