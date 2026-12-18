@@ -19,10 +19,10 @@ test('each further day adds 30 cents', () => {
   assert.equal(lateFeeCents(10), 240)
 })
 
-test('the fee stops at ten dollars', () => {
-  assert.equal(lateFeeCents(42), 1000)
-  assert.equal(lateFeeCents(43), 1000)
-  assert.equal(lateFeeCents(400), 1000)
+test('the fee stops at twenty-five dollars', () => {
+  assert.equal(lateFeeCents(85), 2490)
+  assert.equal(lateFeeCents(86), 2500)
+  assert.equal(lateFeeCents(400), 2500)
 })
 
 test('days late must be a whole number, zero or more', () => {
