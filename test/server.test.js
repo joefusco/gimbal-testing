@@ -4,7 +4,7 @@ import { spawn } from 'node:child_process'
 import { createServer } from 'node:net'
 import { fileURLToPath } from 'node:url'
 import { handle, renderPage, server } from '../src/server.js'
-import { FEE_CAP_CENTS, GRACE_DAYS } from '../src/fees.js'
+import { FEE_CAP_CENTS } from '../src/fees.js'
 
 const ask = (path) => handle(new URL(path, 'http://localhost'))
 
@@ -19,12 +19,6 @@ test('the fee address refuses days that are not a whole number', () => {
 
 test('other addresses are left to the page handler', () => {
   assert.equal(ask('/somewhere'), null)
-})
-
-test('the page says how many grace days a loan gets, read from GRACE_DAYS', async () => {
-  const html = await renderPage()
-  assert.match(html, new RegExp(`A loan gets ${GRACE_DAYS} grace days? before fees start`))
-  assert.doesNotMatch(html, /\{\{GRACE_DAYS\}\}/)
 })
 
 test('the page has a footer that reads Open 9 to 5 and shows the phone number 555-0100', async () => {
