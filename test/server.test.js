@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
 import { createServer } from 'node:net'
 import { fileURLToPath } from 'node:url'
-import { handle, renderPage, server } from '../src/server.js'
+import { handle, renderDeskPage, server } from '../src/server.js'
 import { FEE_CAP_CENTS, GRACE_DAYS } from '../src/fees.js'
 
 const ask = (path) => handle(new URL(path, 'http://localhost'))
@@ -22,13 +22,18 @@ test('other addresses are left to the page handler', () => {
 })
 
 test('the page says how many grace days a loan gets, read from GRACE_DAYS', async () => {
-  const html = await renderPage()
+  const html = await renderDeskPage()
   assert.match(html, new RegExp(`A loan gets ${GRACE_DAYS} grace days? before fees start`))
   assert.doesNotMatch(html, /\{\{GRACE_DAYS\}\}/)
 })
 
+test('the page says the daily fee', async () => {
+  const html = await renderDeskPage()
+  assert.match(html, /then 30 cents a day/)
+})
+
 test('the page has a footer that reads Open 9 to 5 and shows the phone number 555-0100', async () => {
-  const html = await renderPage()
+  const html = await renderDeskPage()
   assert.match(html, /<footer[^>]*>\s*Open 9 to 5\b[^<]*\b555-0100\s*<\/footer>/)
 })
 
@@ -72,7 +77,7 @@ test('the server serves the desk page at /', async () => {
     const response = await fetch(`${base}/`)
     assert.equal(response.status, 200)
     assert.equal(response.headers.get('content-type'), 'text/html; charset=utf-8')
-    assert.equal(await response.text(), await renderPage())
+    assert.equal(await response.text(), await renderDeskPage())
   })
 })
 
@@ -117,7 +122,7 @@ test('running src/server.js directly listens on PORT', async () => {
 })
 
 test('the page says the most a late fee can be, read from FEE_CAP_CENTS', async () => {
-  const html = await renderPage()
+  const html = await renderDeskPage()
   assert.equal(FEE_CAP_CENTS, 1000)
   assert.match(html, /At most \$10\.00 per loan\./)
   assert.doesNotMatch(html, /\{\{FEE_CAP\}\}/)
