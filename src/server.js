@@ -1,5 +1,6 @@
 // The desk's one page and its one address. No dependencies: node src/server.js
 
+import { dueDate, isoDay } from './loans.js'
 import { createServer } from 'node:http'
 import { readFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
@@ -25,6 +26,18 @@ export function handle(url) {
     } catch {
       return { status: 422, body: { error: 'days must be a whole number, zero or more' } }
     }
+  }
+  if (url.pathname === '/api/due') {
+    const borrowed = url.searchParams.get('borrowed') ?? ''
+    // Only a real calendar day in YYYY-MM-DD form: Date would otherwise roll 2026-02-30 over to March.
+    if (/^\d{4}-\d{2}-\d{2}$/.test(borrowed)) {
+      try {
+        if (isoDay(borrowed) === borrowed) {
+          return { status: 200, body: { borrowedOn: borrowed, dueOn: isoDay(dueDate(borrowed)) } }
+        }
+      } catch {}
+    }
+    return { status: 422, body: { error: 'borrowed must be a date written YYYY-MM-DD' } }
   }
   return null
 }
