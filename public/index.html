@@ -14,6 +14,7 @@
   button:focus-visible, input:focus-visible { outline: 3px solid #f0b429; outline-offset: 2px; }
   output { display: block; margin-top: 1.25rem; font-size: 1.25rem; min-height: 2rem; }
   output.bad { color: #a12020; }
+  footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid #d5dbe1; color: #55606e; font-size: .9rem; }
 </style>
 </head>
 <body>
@@ -25,6 +26,7 @@
   <button>Work out the fee</button>
 </form>
 <output id="answer" for="days" aria-live="polite"></output>
+<footer>Open 9 to 5 · Phone 555-0100</footer>
 <script>
   const form = document.getElementById('fee')
   const answer = document.getElementById('answer')
